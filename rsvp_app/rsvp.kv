@@ -1,0 +1,172 @@
+#:import dp kivy.metrics.dp
+
+<ConfigScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(12)
+        spacing: dp(10)
+        canvas.before:
+            Color:
+                rgba: app.theme_rgba
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        Label:
+            text: 'Configuração da Interface'
+            bold: True
+            size_hint_y: None
+            height: dp(40)
+
+        Spinner:
+            id: theme_spinner
+            text: 'Azul'
+            values: ['Azul','Verde','Roxo','Laranja']
+
+        Spinner:
+            id: layout_spinner
+            text: 'Compacto'
+            values: ['Compacto','Cartões','Tabela simples']
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(42)
+            spacing: dp(8)
+            TextInput:
+                id: logo_path
+                hint_text: 'Caminho da logo (PNG/JPG)'
+                multiline: False
+            Button:
+                text: 'Buscar'
+                on_release: root.open_logo_chooser()
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(42)
+            spacing: dp(8)
+            Button:
+                text: 'Salvar Configuração'
+                on_release: root.apply_config()
+            Button:
+                text: 'Ir para Cadastro'
+                on_release: app.root.current = 'main'
+
+        Label:
+            text: app.message
+            color: app.message_color
+            size_hint_y: None
+            height: dp(36)
+
+<MainScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(12)
+        spacing: dp(8 if app.current_layout == 'Compacto' else 14)
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(80 if app.current_layout == 'Compacto' else 110)
+            spacing: dp(8)
+            Image:
+                id: logo_image
+                allow_stretch: True
+                keep_ratio: True
+            Label:
+                text: 'RSVP - Cadastro de Convidados'
+                bold: True
+                color: app.theme_rgba
+
+        GridLayout:
+            cols: 1 if app.current_layout == 'Cartões' else 2
+            size_hint_y: None
+            row_default_height: dp(42)
+            row_force_default: True
+            height: self.minimum_height
+            spacing: dp(8)
+
+            TextInput:
+                id: name_input
+                hint_text: 'Nome'
+                multiline: False
+            TextInput:
+                id: phone_input
+                hint_text: 'Telefone'
+                multiline: False
+            TextInput:
+                id: email_input
+                hint_text: 'Email'
+                multiline: False
+            Button:
+                text: 'Cadastrar'
+                on_release: root.add_guest()
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            spacing: dp(8)
+            Label:
+                text: f'Convidados cadastrados: {app.guest_count}'
+            Label:
+                text: f'Total de convites: {app.total_invites}'
+            Label:
+                text: f'Total de confirmações: {app.total_confirmations}'
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(42)
+            spacing: dp(8)
+            Button:
+                text: 'Tela de Confirmação'
+                on_release: app.root.current = 'confirm'
+            Button:
+                text: 'Exportar CSV'
+                on_release: root.export_csv()
+            Button:
+                text: 'Configuração'
+                on_release: app.root.current = 'config'
+
+        Label:
+            text: app.message
+            color: app.message_color
+            size_hint_y: None
+            height: dp(36)
+
+<ConfirmScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(12)
+        spacing: dp(8)
+
+        Label:
+            text: 'Confirmação de Presença'
+            bold: True
+            color: app.theme_rgba
+            size_hint_y: None
+            height: dp(40)
+
+        TextInput:
+            id: search_name_input
+            hint_text: 'Digite o nome do convidado'
+            multiline: False
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(42)
+            spacing: dp(8)
+            Button:
+                text: 'Confirmar presença'
+                on_release: root.confirm_by_name()
+            Button:
+                text: 'Voltar'
+                on_release: app.root.current = 'main'
+
+        Label:
+            text: f'Total de convites: {app.total_invites} | Total de confirmações: {app.total_confirmations}'
+            size_hint_y: None
+            height: dp(32)
+
+        Label:
+            text: app.message
+            color: app.message_color
+            size_hint_y: None
+            height: dp(36)
